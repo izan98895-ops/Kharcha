@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خرچہ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root {
+    --bg: #eef3f1;
+    --surface: #ffffff;
+    --ink: #13211c;
+    --muted: #5c6d66;
+    --line: #d5dfdb;
+    --accent: #0c6e60;
+    --accent-ink: #ffffff;
+    --danger: #b3321f;
+    --turn: #e0912a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1816;
+      --surface: #17241f;
+      --ink: #e8f0ed;
+      --muted: #96a89f;
+      --line: #263832;
+      --accent: #3cc2ad;
+      --accent-ink: #06231e;
+      --danger: #ff8a75;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: system-ui, "Noto Naskh Arabic", "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif;
+    line-height: 1.7;
+    padding: max(env(safe-area-inset-top, 0px), 36px) 16px max(env(safe-area-inset-bottom, 0px), 24px);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .tabs { display: flex; gap: 6px; background: var(--line); padding: 4px; border-radius: 14px; margin: 0 0 18px; }
+  .tab { flex: 1; border: 0; background: transparent; padding: 6px 4px; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); }
+
+  .total-label { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
+  .total { margin: 0; font-size: 48px; font-weight: 700; line-height: 1.4; direction: ltr; text-align: right; }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); margin: 10px 0; }
+  .bar span { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--muted); margin: 0 0 22px; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .add, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card { margin-top: 14px; }
+  .amount-row { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  .amount-row:focus-within { border-color: var(--accent); }
+  .rupee { font-size: 22px; color: var(--muted); font-weight: 600; }
+  #amount { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 30px; font-weight: 600; outline: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; border: 0; padding: 0; }
+  .chips legend { position: absolute; right: -9999px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; }
+  .chip span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 15px; cursor: pointer; }
+  .chip input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+  .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .text-in, .field input, textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; padding: 9px 12px; }
+  .text-in { margin-bottom: 12px; }
+  .btn { width: 100%; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 17px; padding: 11px; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn.warn { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn:active { transform: scale(0.98); }
+  .error { color: var(--danger); font-size: 14px; min-height: 24px; margin: 0 0 4px; }
+
+  .field { display: flex; flex-direction: column; margin-bottom: 10px; }
+  .field span { font-size: 13px; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  h2 { font-size: 16px; font-weight: 600; color: var(--muted); margin: 26px 0 8px; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .row .what { flex: 1; min-width: 0; }
+  .row .what b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .row .what small { color: var(--muted); }
+  .row .amt { font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
+  .del { border: 0; background: transparent; color: var(--muted); font-size: 14px; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .del.sure { color: var(--danger); font-weight: 700; }
+  .day { font-size: 14px; color: var(--muted); margin: 18px 0 0; font-weight: 600; display: flex; justify-content: space-between; }
+  .day .sum { direction: ltr; }
+  .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
+
+  .card h3 { margin: 0; font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
+  .meta { color: var(--muted); font-size: 14px; margin: 2px 0; }
+  .meta b { color: var(--ink); }
+  .progress { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 10px 0 6px; }
+  .progress i { display: block; height: 100%; background: var(--accent); }
+  .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .mchip { border: 1.5px solid var(--line); background: transparent; border-radius: 12px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: pointer; }
+  .mchip b { font-size: 16px; }
+  .mchip small { font-size: 12px; color: var(--muted); }
+  .mchip.paid { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .mchip.paid small { color: inherit; }
+  .mchip.turn { border: 3px solid var(--turn); }
+  .gap { height: 8px; }
+  ol.steps { margin: 0 0 12px; padding-inline-start: 22px; color: var(--muted); font-size: 14px; }
+  textarea { direction: ltr; text-align: left; font-family: ui-monospace, monospace; font-size: 12px; margin-bottom: 10px; }
+  @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="btn-exp" role="tab" aria-selected="true" type="button">خرچہ</button>
+    <button class="tab" id="btn-com" role="tab" aria-selected="false" type="button">کمیٹی</button>
+    <button class="tab" id="btn-bk" role="tab" aria-selected="false" type="button">بیک اپ</button>
+  </div>
+
+  <section id="tab-exp">
+    <p class="total-label" id="monthLabel">اس مہینے کا خرچہ</p>
+    <p class="total" id="total">Rs 0</p>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <ul class="legend" id="legend"></ul>
+
+    <div class="add">
+      <p class="error" id="error" role="alert"></p>
+      <div class="amount-row">
+        <span class="rupee" aria-hidden="true">Rs</span>
+        <input id="amount" type="text" inputmode="decimal" placeholder="کتنا خرچ ہوا؟" aria-label="رقم" autocomplete="off">
+      </div>
+      <fieldset class="chips" id="chips"><legend>کس چیز پر</legend></fieldset>
+      <input class="text-in" id="note" type="text" placeholder="نوٹ (ضروری نہیں)" aria-label="نوٹ" maxlength="60" autocomplete="off">
+      <button class="btn" id="save" type="button">خرچہ شامل کریں</button>
+    </div>
+
+    <h2>پچھلے خرچے</h2>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-com" hidden>
+    <div class="add">
+      <p class="error" id="cError" role="alert"></p>
+      <div class="field"><span>کمیٹی کا نام</span><input id="cName" type="text" maxlength="40" placeholder="مثلاً محلے کی کمیٹی" autocomplete="off"></div>
+      <div class="two">
+        <div class="field"><span>ماہانہ کسط (Rs)</span><input id="cAmount" type="text" inputmode="decimal" placeholder="5000" autocomplete="off"></div>
+        <div class="field"><span>کل ممبر (مہینے)</span><input id="cMembers" type="text" inputmode="numeric" placeholder="12" autocomplete="off"></div>
+      </div>
+      <div class="two">
+        <div class="field"><span>شروع کا مہینہ</span><input id="cStart" type="month"></div>
+        <div class="field"><span>آپ کی باری (نمبر)</span><input id="cTurn" type="text" inputmode="numeric" placeholder="5" autocomplete="off"></div>
+      </div>
+      <button class="btn" id="cSave" type="button">کمیٹی شامل کریں</button>
+    </div>
+    <div id="cList"></div>
+  </section>
+
+  <section id="tab-bk" hidden>
+    <div class="add">
+      <ol class="steps">
+        <li>"بیک اپ بنائیں" دبائیں، ٹیکسٹ خود کاپی ہو جائے گا۔</li>
+        <li>اسے واٹس ایپ پر اپنے آپ کو یا نوٹس میں محفوظ کر لیں۔</li>
+        <li>ایپ دوبارہ انسٹال کرنے پر ٹیکسٹ نیچے پیسٹ کریں اور "بحال کریں" دبائیں۔</li>
+      </ol>
+      <textarea id="bk" rows="7" placeholder="بیک اپ کا ٹیکسٹ یہاں آئے گا یا یہاں پیسٹ کریں" aria-label="بیک اپ ٹیکسٹ"></textarea>
+      <div class="two">
+        <button class="btn" id="bkMake" type="button">بیک اپ بنائیں</button>
+        <button class="btn ghost" id="bkCopy" type="button">کاپی کریں</button>
+      </div>
+      <div class="gap"></div>
+      <button class="btn ghost" id="bkRestore" type="button">بحال کریں</button>
+      <p class="meta" id="bkMsg" role="status"></p>
+    </div>
+  </section>
+
+<script>
+(function () {
+  var KEY = 'kharcha-pk:v2';
+  var CATS = [
+    { id: 'ration',  name: 'راشن',            color: '#e0912a' },
+    { id: 'travel',  name: 'سفر / پیٹرول',    color: '#2f7fc1' },
+    { id: 'bill',    name: 'بجلی / گیس / پانی', color: '#7a5bb5' },
+    { id: 'mobile',  name: 'موبائل لوڈ',       color: '#d1527a' },
+    { id: 'rent',    name: 'کرایہ',            color: '#8a6d3b' },
+    { id: 'school',  name: 'سکول فیس',         color: '#2a9bb0' },
+    { id: 'medical', name: 'علاج / دوائی',      color: '#2f9e6b' },
+    { id: 'kamiti',  name: 'کمیٹی',            color: '#c4543a' },
+    { id: 'other',   name: 'دیگر',             color: '#7d8a85' }
+  ];
+  var MONTHS = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+  var data = { items: [], committees: [] };
+  var pendingDelete = null, pendingCDelete = null, restoreArmed = false, armTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function monthKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  function money(n) { return 'Rs ' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function cat(id) { return CATS.filter(function (c) { return c.id === id; })[0] || CATS[CATS.length - 1]; }
+  function dayTitle(key) {
+    var now = new Date();
+    if (key === dayKey(now)) return 'آج';
+    var y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (key === dayKey(y)) return 'کل';
+    var p = key.split('-');
+    return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function num(str) { return parseFloat(String(str).replace(/[,،\s]/g, '')); }
+
+  // ---------- storage ----------
+  function clean(d) {
+    if (!d || !Array.isArray(d.items)) return null;
+    var items = [], cms = [];
+    d.items.forEach(function (i, n) {
+      var a = Number(i && i.amount);
+      if (!i || !(a > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(i.date))) return;
+      items.push({ id: Number(i.id) || Date.now() + n, amount: Math.round(a * 100) / 100, cat: String(i.cat || 'other'), note: String(i.note || '').slice(0, 60), date: String(i.date) });
+    });
+    (Array.isArray(d.committees) ? d.committees : []).forEach(function (c, n) {
+      if (!c) return;
+      var amt = Number(c.amount), mem = parseInt(c.members, 10), turn = parseInt(c.turn, 10);
+      if (!(amt > 0) || !(mem >= 2 && mem <= 60) || !(turn >= 1 && turn <= mem) || !/^\d{4}-\d{2}$/.test(String(c.start))) return;
+      var paid = {};
+      if (c.paid && typeof c.paid === 'object') {
+        Object.keys(c.paid).forEach(function (k) {
+          var idx = parseInt(k, 10);
+          if (idx >= 0 && idx < mem) paid[idx] = Number(c.paid[k]) || 0;
+        });
+      }
+      cms.push({ id: Number(c.id) || Date.now() + n, name: String(c.name || 'کمیٹی').slice(0, 40), amount: amt, members: mem, start: String(c.start), turn: turn, paid: paid, received: !!c.received });
+    });
+    return { items: items, committees: cms };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var d = clean(JSON.parse(raw));
+      if (d) data = d;
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    ['exp', 'com', 'bk'].forEach(function (n) {
+      $('tab-' + n).hidden = n !== name;
+      $('btn-' + n).setAttribute('aria-selected', n === name ? 'true' : 'false');
+    });
+  }
+  ['exp', 'com', 'bk'].forEach(function (n) {
+    $('btn-' + n).addEventListener('click', function () { showTab(n); });
+  });
+
+  // ---------- expenses ----------
+  var selected = CATS[0].id;
+  var chips = $('chips');
+  CATS.forEach(function (c) {
+    var label = el('label', 'chip');
+    var input = el('input');
+    input.type = 'radio'; input.name = 'cat'; input.value = c.id;
+    if (c.id === selected) input.checked = true;
+    input.addEventListener('change', function () { selected = c.id; });
+    var span = el('span');
+    var dot = el('i', 'dot'); dot.style.background = c.color;
+    span.appendChild(dot); span.appendChild(document.createTextNode(c.name));
+    label.appendChild(input); label.appendChild(span);
+    chips.appendChild(label);
+  });
+
+  function removeExpense(id) {
+    data.items = data.items.filter(function (x) { return x.id !== id; });
+    data.committees.forEach(function (c) {
+      Object.keys(c.paid).forEach(function (k) { if (c.paid[k] === id) delete c.paid[k]; });
+    });
+  }
+
+  function renderExpenses() {
+    var now = new Date();
+    var prefix = monthKey(now);
+    $('monthLabel').textContent = MONTHS[now.getMonth()] + ' ' + now.getFullYear() + ' کا خرچہ';
+
+    var monthItems = data.items.filter(function (i) { return i.date.indexOf(prefix) === 0; });
+    var total = monthItems.reduce(function (s, i) { return s + i.amount; }, 0);
+    $('total').textContent = money(total);
+
+    var sums = {};
+    monthItems.forEach(function (i) { sums[i.cat] = (sums[i.cat] || 0) + i.amount; });
+    var bar = $('bar'); bar.textContent = '';
+    var legend = $('legend'); legend.textContent = '';
+    CATS.forEach(function (c) {
+      if (!sums[c.id]) return;
+      var seg = el('span'); seg.style.width = (sums[c.id] / total * 100) + '%'; seg.style.background = c.color;
+      bar.appendChild(seg);
+      var li = el('li'); var d = el('i', 'dot'); d.style.background = c.color;
+      li.appendChild(d); li.appendChild(document.createTextNode(c.name + ' ' + money(sums[c.id])));
+      legend.appendChild(li);
+    });
+
+    var list = $('list'); list.textContent = '';
+    if (!data.items.length) {
+      list.appendChild(el('p', 'empty', 'ابھی کچھ نہیں ہے۔ اوپر رقم لکھ کر پہلا خرچہ شامل کریں۔'));
+      return;
+    }
+    var sorted = data.items.slice().sort(function (a, b) { return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1); });
+    var groups = {}, order = [];
+    sorted.forEach(function (i) { if (!groups[i.date]) { groups[i.date] = []; order.push(i.date); } groups[i.date].push(i); });
+    order.forEach(function (key) {
+      var sum = groups[key].reduce(function (s, i) { return s + i.amount; }, 0);
+      var head = el('p', 'day'); head.appendChild(el('span', '', dayTitle(key))); head.appendChild(el('span', 'sum', money(sum)));
+      list.appendChild(head);
+      var ul = el('ul', 'list');
+      groups[key].forEach(function (i) {
+        var c = cat(i.cat);
+        var li = el('li', 'row');
+        var d = el('i', 'dot'); d.style.background = c.color;
+        var what = el('div', 'what');
+        what.appendChild(el('b', '', i.note || c.name));
+        if (i.note) what.appendChild(el('small', '', c.name));
+        var amt = el('span', 'amt', money(i.amount));
+        var del = el('button', 'del' + (pendingDelete === i.id ? ' sure' : ''), pendingDelete === i.id ? 'پکا ہٹائیں؟' : 'ہٹائیں');
+        del.type = 'button';
+        del.addEventListener('click', function () {
+          if (pendingDelete === i.id) { removeExpense(i.id); pendingDelete = null; save(); }
+          else { pendingDelete = i.id; }
+          renderAll();
+        });
+        li.appendChild(d); li.appendChild(what); li.appendChild(amt); li.appendChild(del);
+        ul.appendChild(li);
+      });
+      list.appendChild(ul);
+    });
+  }
+
+  function addExpense() {
+    var err = $('error');
+    var amount = num($('amount').value);
+    if (!(amount > 0)) { err.textContent = 'درست رقم لکھیں، جیسے 1500'; return; }
+    err.textContent = '';
+    data.items.push({
+      id: Date.now(),
+      amount: Math.round(amount * 100) / 100,
+      cat: selected,
+      note: $('note').value.trim(),
+      date: dayKey(new Date())
+    });
+    pendingDelete = null;
+    save();
+    $('amount').value = '';
+    $('note').value = '';
+    renderAll();
+  }
+  $('save').addEventListener('click', addExpense);
+  $('amount').addEventListener('keydown', function (e) { if (e.key === 'Enter') addExpense(); });
+
+  // ---------- committees ----------
+  function monthName(start, i) {
+    var y = Number(start.slice(0, 4)), m = Number(start.slice(5, 7)) - 1 + i;
+    y += Math.floor(m / 12); m = m % 12;
+    return MONTHS[m] + ' ' + String(y).slice(2);
+  }
+
+  function togglePaid(c, idx) {
+    if (c.paid[idx] !== undefined) {
+      removeExpense(c.paid[idx]);
+      delete c.paid[idx];
+    } else {
+      var id = Date.now() + idx;
+      data.items.push({ id: id, amount: c.amount, cat: 'kamiti', note: c.name + ' – کسط ' + (idx + 1), date: dayKey(new Date()) });
+      c.paid[idx] = id;
+    }
+    save();
+    renderAll();
+  }
+
+  function renderCommittees() {
+    var box = $('cList'); box.textContent = '';
+    if (!data.committees.length) {
+      box.appendChild(el('p', 'empty', 'ابھی کوئی کمیٹی نہیں۔ اوپر تفصیل لکھ کر شامل کریں۔'));
+      return;
+    }
+    data.committees.forEach(function (c) {
+      var paidN = Object.keys(c.paid).length;
+      var card = el('div', 'card');
+      var h = el('h3'); h.appendChild(el('span', '', c.name));
+      var del = el('button', 'del' + (pendingCDelete === c.id ? ' sure' : ''), pendingCDelete === c.id ? 'پکا ہٹائیں؟' : 'ہٹائیں');
+      del.type = 'button';
+      del.addEventListener('click', function () {
+        if (pendingCDelete === c.id) {
+          data.committees = data.committees.filter(function (x) { return x.id !== c.id; });
+          pendingCDelete = null; save();
+        } else { pendingCDelete = c.id; }
+        renderAll();
+      });
+      h.appendChild(del);
+      card.appendChild(h);
+
+      function line(label, value) {
+        var p = el('p', 'meta'); p.appendChild(document.createTextNode(label + ': '));
+        p.appendChild(el('b', '', value)); card.appendChild(p);
+      }
+      line('ماہانہ کسط', money(c.amount));
+      line('کمیٹی کی کل رقم', money(c.amount * c.members));
+      line('آپ کی باری', monthName(c.start, c.turn - 1) + ' (نمبر ' + c.turn + ')');
+
+      var prog = el('div', 'progress'); var fill = el('i'); fill.style.width = (paidN / c.members * 100) + '%';
+      prog.appendChild(fill); card.appendChild(prog);
+      line('ادا شدہ', paidN + ' / ' + c.members + ' کسطیں (' + money(paidN * c.amount) + ')');
+      line('باقی', money((c.members - paidN) * c.amount));
+
+      var grid = el('div', 'months');
+      for (var i = 0; i < c.members; i++) {
+        (function (idx) {
+          var isPaid = c.paid[idx] !== undefined;
+          var b = el('button', 'mchip' + (isPaid ? ' paid' : '') + (idx === c.turn - 1 ? ' turn' : ''));
+          b.type = 'button';
+          b.setAttribute('aria-label', 'کسط ' + (idx + 1) + '، ' + monthName(c.start, idx) + (isPaid ? '، ادا شدہ' : '، باقی'));
+          b.appendChild(el('b', '', String(idx + 1)));
+          b.appendChild(el('small', '', monthName(c.start, idx)));
+          b.addEventListener('click', function () { togglePaid(c, idx); });
+          grid.appendChild(b);
+        })(i);
+      }
+      card.appendChild(grid);
+      card.appendChild(el('p', 'meta', 'مہینے پر ٹیپ کریں تو کسط ادا شدہ بن کر خرچوں میں جڑ جاتی ہے۔ نارنجی کنارہ آپ کی باری کا مہینہ ہے۔'));
+
+      var rec = el('button', 'btn ' + (c.received ? '' : 'ghost'), c.received ? 'کمیٹی کی رقم مل چکی ہے ✓' : 'کمیٹی کی رقم مل گئی');
+      rec.type = 'button';
+      rec.addEventListener('click', function () { c.received = !c.received; save(); renderAll(); });
+      card.appendChild(rec);
+      box.appendChild(card);
+    });
+  }
+
+  function addCommittee() {
+    var err = $('cError');
+    var name = $('cName').value.trim() || 'کمیٹی';
+    var amount = num($('cAmount').value);
+    var members = parseInt($('cMembers').value, 10);
+    var turn = parseInt($('cTurn').value, 10);
+    var start = $('cStart').value || monthKey(new Date());
+    if (!(amount > 0)) { err.textContent = 'ماہانہ کسط درست لکھیں، جیسے 5000'; return; }
+    if (!(members >= 2 && members <= 60)) { err.textContent = 'ممبر 2 سے 60 کے درمیان لکھیں'; return; }
+    if (!(turn >= 1 && turn <= members)) { err.textContent = 'آپ کی باری 1 سے ' + members + ' کے درمیان ہونی چاہیے'; return; }
+    err.textContent = '';
+    data.committees.push({ id: Date.now(), name: name, amount: Math.round(amount * 100) / 100, members: members, start: start, turn: turn, paid: {}, received: false });
+    save();
+    ['cName', 'cAmount', 'cMembers', 'cTurn'].forEach(function (id) { $(id).value = ''; });
+    renderAll();
+  }
+  $('cSave').addEventListener('click', addCommittee);
+  $('cStart').value = monthKey(new Date());
+
+  // ---------- backup / restore ----------
+  function say(msg) { $('bkMsg').textContent = msg; }
+  function copyText(txt, done) {
+    function fallback() {
+      var ok = false;
+      try { var ta = $('bk'); ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e) {}
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, fallback);
+    } else { fallback(); }
+  }
+  function makeBackup() {
+    var txt = JSON.stringify({ app: 'kharcha-pk', v: 2, items: data.items, committees: data.committees });
+    $('bk').value = txt;
+    return txt;
+  }
+  $('bkMake').addEventListener('click', function () {
+    var txt = makeBackup();
+    copyText(txt, function (ok) {
+      say(ok ? 'بیک اپ بن گیا اور کاپی ہو گیا۔ اب اسے واٹس ایپ یا نوٹس میں محفوظ کر لیں۔' : 'بیک اپ بن گیا۔ ڈبے کا ٹیکسٹ خود کاپی کر لیں۔');
+    });
+  });
+  $('bkCopy').addEventListener('click', function () {
+    var txt = $('bk').value.trim() || makeBackup();
+    copyText(txt, function (ok) { say(ok ? 'ٹیکسٹ کاپی ہو گیا۔' : 'کاپی نہیں ہو سکا، ڈبے کا ٹیکسٹ خود کاپی کر لیں۔'); });
+  });
+  function disarm() {
+    restoreArmed = false; clearTimeout(armTimer);
+    $('bkRestore').textContent = 'بحال کریں';
+    $('bkRestore').className = 'btn ghost';
+  }
+  $('bkRestore').addEventListener('click', function () {
+    var raw = $('bk').value.trim();
+    if (!raw) { say('پہلے بیک اپ کا ٹیکسٹ ڈبے میں پیسٹ کریں۔'); return; }
+    var d = null;
+    try { d = clean(JSON.parse(raw)); } catch (e) {}
+    if (!d) { say('یہ بیک اپ ٹیکسٹ درست نہیں ہے۔ پورا ٹیکسٹ دوبارہ پیسٹ کریں۔'); return; }
+    var hasData = data.items.length || data.committees.length;
+    if (hasData && !restoreArmed) {
+      restoreArmed = true;
+      $('bkRestore').textContent = 'پکا بحال کریں؟ موجودہ ڈیٹا بدل جائے گا';
+      $('bkRestore').className = 'btn warn';
+      armTimer = setTimeout(disarm, 6000);
+      return;
+    }
+    data = d; save(); disarm();
+    say('ڈیٹا بحال ہو گیا: ' + d.items.length + ' خرچے اور ' + d.committees.length + ' کمیٹیاں۔');
+    renderAll();
+  });
+
+  function renderAll() { renderExpenses(); renderCommittees(); }
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
